@@ -1,0 +1,16 @@
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+!.env.production.example
+.venv/
+__pycache__/
+.pytest_cache/
+playwright-report/
+test-results/
+*.log
+.DS_Store
+.npm-cache/
+artifacts/
+*.tsbuildinfo

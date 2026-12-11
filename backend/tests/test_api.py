@@ -1,0 +1,83 @@
+from datetime import date
+import pytest
+from fastapi.testclient import TestClient
+from pydantic import ValidationError
+from app.main import app, requests_by_user
+from app.models import Preferences, Day, Itinerary, Accommodation, Activity
+
+client = TestClient(app)
+PREFS = {'destination': 'Kyoto, Japan', 'start_date': '2027-04-09', 'end_date': '2027-04-10', 'budget': 800, 'currency': 'USD', 'group_size': 2, 'style': 'Couple', 'pace': 'Relaxed', 'interests': ['Food'], 'notes': ''}
+
+
+@pytest.fixture(autouse=True)
+def reset(monkeypatch):
+    requests_by_user.clear()
+    monkeypatch.setenv('REQUIRE_AUTH', 'false')
+    monkeypatch.delenv('GEMINI_API_KEY', raising=False)
+    monkeypatch.delenv('GROQ_API_KEY', raising=False)
+
+
+def test_invalid_date_range_and_group_size():
+    for override in [{'end_date': '2027-04-01'}, {'end_date': '2027-05-01'}, {'group_size': 0}, {'budget': -1}]:
+        assert client.post('/api/generate', json={**PREFS, **override}).status_code == 422
+
+
+def test_auth_required_before_generation(monkeypatch):
+    monkeypatch.setenv('REQUIRE_AUTH', 'true')
+    assert client.post('/api/generate', json=PREFS).status_code == 401
+
+
+def test_missing_key_is_not_silently_sample():
+    response = client.post('/api/generate', json=PREFS)
+    assert response.status_code == 503
+    assert 'not connected' in response.json()['detail']
+
+
+def test_rate_limit(monkeypatch):
+    monkeypatch.setenv('RATE_LIMIT_PER_HOUR', '1')
+    client.post('/api/generate', json=PREFS)
+    assert client.post('/api/generate', json=PREFS).status_code == 429
+
+
+def test_generation_contract(monkeypatch):
+    from app import ai
+    async def fake_generate(p):
+        activity = Activity(time='09:00', title='Temple visit', description='A quiet morning', category='Culture', cost=5, location='Kyoto', transport='Walk 10 minutes')
+        return Itinerary(title='Two days in Kyoto', summary='An unhurried visit', days=[Day(day=i, title='Explore', area='Higashiyama', activities=[activity]) for i in [1,2]], accommodation=Accommodation(name='Central stay', description='Near transit', nightly_cost=80), tips=['Confirm opening hours'])
+    monkeypatch.setattr(ai, 'generate', fake_generate)
+    response = client.post('/api/generate', json=PREFS)
+    assert response.status_code == 200
+    data = response.json()
+    assert data['source'] == 'ai'
+    assert len(data['days']) == 2
+    assert data['preferences']['group_size'] == 2
+    assert data['id']
+
+
+def test_unordered_activities_rejected():
+    activity = dict(title='Walk', description='', category='Nature', cost=0, location='Park', transport='Walk')
+    with pytest.raises(ValidationError):
+        Day(day=1, title='Explore', area='Center', activities=[{**activity,'time':'15:00'},{**activity,'time':'09:00'}])
+
+
+def test_body_size_limit():
+    assert client.post('/api/generate', content='x'*200001).status_code == 413
+
+
+def test_health_does_not_expose_credentials():
+    data = client.get('/api/health').json()
+    assert data == {'status':'ok','ai_configured':False,'auth_required':False}
+
+
+def test_generation_rejects_wrong_day_count(monkeypatch):
+    from app import ai
+    async def wrong_day_count(prompt, schema):
+        return Itinerary(title='Incomplete plan',summary='Missing a day',days=[Day(day=1,title='Explore',area='Center',activities=[Activity(time='09:00',title='Walk',description='',category='Nature',cost=0,location='Park',transport='Walk')])],accommodation=Accommodation(name='Stay',description='',nightly_cost=80),tips=[])
+    monkeypatch.setattr(ai,'structured',wrong_day_count)
+    response=client.post('/api/generate',json=PREFS)
+    assert response.status_code==502
+    assert 'wrong number of days' in response.json()['detail']
+
+
+def test_cloud_storage_requires_a_token_even_in_local_mode():
+    assert client.get('/api/trips').status_code==401
