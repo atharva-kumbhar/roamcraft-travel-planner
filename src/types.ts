@@ -33,6 +33,6 @@ export type Trip = {
   days: Day[];
   accommodation: { name: string; description: string; nightly_cost: number };
   tips: string[];
-  source: "sample" | "ai";
+  source: "ai";
   updated_at: string;
 };

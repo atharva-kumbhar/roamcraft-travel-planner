@@ -15,7 +15,7 @@ export function isTrip(value: unknown): value is Trip {
     !text(value.title, 200) ||
     !text(value.summary) ||
     !text(value.updated_at, 100) ||
-    !["sample", "ai"].includes(String(value.source))
+    !["ai"].includes(String(value.source))
   )
     return false;
   const p = value.preferences;

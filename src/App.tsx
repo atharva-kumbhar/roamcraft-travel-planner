@@ -27,13 +27,7 @@ import {
   Footprints,
   CircleHelp,
 } from "lucide-react";
-import {
-  defaultPreferences,
-  destinations,
-  imageFor,
-  sampleTrip,
-  tripCost,
-} from "./data";
+import { defaultPreferences, destinations, imageFor, tripCost } from "./data";
 import {
   generateTrip,
   loadCloud,
@@ -112,11 +106,20 @@ function Modal({
 export default function App() {
   const [view, setView] = useState<View>("dashboard");
   const [trips, setTrips] = useState<Trip[]>(readTrips);
-  const [active, setActive] = useState<Trip>(() => sampleTrip());
+  const [active, setActive] = useState<Trip>({
+    id: "",
+    title: "",
+    summary: "",
+    preferences: { ...defaultPreferences },
+    days: [],
+    accommodation: { name: "", description: "", nightly_cost: 0 },
+    tips: [],
+    source: "ai",
+    updated_at: "",
+  });
   const [day, setDay] = useState(0);
   const [builder, setBuilder] = useState(false);
   const [prefs, setPrefs] = useState<Preferences>({ ...defaultPreferences });
-  const [mode, setMode] = useState<"sample" | "ai">("sample");
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
@@ -227,6 +230,12 @@ export default function App() {
   };
   const create = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!user) {
+      setBuilder(false);
+      setAuth(true);
+      setNotice("Sign in to create and save your personalized journey.");
+      return;
+    }
     setError("");
     const count =
       (Date.parse(prefs.end_date) - Date.parse(prefs.start_date)) / 86400000 +
@@ -237,17 +246,12 @@ export default function App() {
     }
     setBusy(true);
     try {
-      const trip =
-        mode === "sample" ? sampleTrip(prefs) : await generateTrip(prefs);
+      const trip = await generateTrip(prefs);
       setActive(trip);
       setDay(0);
       setBuilder(false);
       navigate("trip");
-      setNotice(
-        mode === "sample"
-          ? "Sample itinerary opened. Switch to AI in the builder for personalized recommendations."
-          : "Your itinerary is ready.",
-      );
+      setNotice("Your itinerary is ready.");
     } catch (e) {
       setError(
         e instanceof Error ? e.message : "Could not generate itinerary.",
@@ -260,28 +264,16 @@ export default function App() {
     setBusy(true);
     setError("");
     try {
-      if (active.source === "sample") {
-        const next = sampleTrip({
-          ...active.preferences,
-          pace: active.preferences.pace === "Relaxed" ? "Balanced" : "Relaxed",
-        }).days[day];
-        updateTrip({
-          ...active,
-          days: active.days.map((d, i) => (i === day ? next : d)),
-        });
-        setNotice("Sample day refreshed with a different pace.");
-      } else {
-        const next = await request<Day>("/regenerate-day", {
-          trip: active,
-          day: day + 1,
-          instructions: refinement,
-        });
-        updateTrip({
-          ...active,
-          days: active.days.map((d, i) => (i === day ? next : d)),
-        });
-        setNotice("Day updated. Save your changes to keep them.");
-      }
+      const next = await request<Day>("/regenerate-day", {
+        trip: active,
+        day: day + 1,
+        instructions: refinement,
+      });
+      updateTrip({
+        ...active,
+        days: active.days.map((d, i) => (i === day ? next : d)),
+      });
+      setNotice("Day updated. Save your changes to keep them.");
     } catch (e) {
       setError(e instanceof Error ? e.message : "Could not regenerate day.");
     } finally {
@@ -477,9 +469,9 @@ export default function App() {
                   </p>
                   <button
                     className="button light"
-                    onClick={() => openTrip(sampleTrip())}
+                    onClick={() => openBuilder("Kyoto, Japan")}
                   >
-                    Explore the Kyoto itinerary <ArrowUpRight size={17} />
+                    Plan your Kyoto journey <ArrowUpRight size={17} />
                   </button>
                 </div>
                 <span className="hero-index">01 — The slow escape</span>
@@ -778,9 +770,9 @@ export default function App() {
                   <div>
                     <h2>Itinerary generation</h2>
                     <p>
-                      Choose sample mode to explore the experience, or AI mode
-                      in the trip builder for personalized plans. AI credentials
-                      are configured securely on the backend.
+                      Your preferences shape every itinerary. Generate a
+                      personalized plan, then refine individual days as your
+                      ideas change.
                     </p>
                   </div>
                 </section>
@@ -855,12 +847,8 @@ export default function App() {
                 </div>
               </div>
               <div className="trip-actionbar">
-                <span
-                  className={`source-badge ${active.source === "sample" ? "sample" : ""}`}
-                >
-                  {active.source === "sample"
-                    ? "Sample itinerary · illustrative estimates"
-                    : "AI draft · verify before traveling"}
+                <span className="source-badge">
+                  AI draft � verify before traveling
                 </span>
                 <div className="actions">
                   <button
@@ -1000,12 +988,6 @@ export default function App() {
                         {busy ? "Planning…" : "Regenerate day"}
                       </button>
                     </div>
-                    {active.source === "sample" && (
-                      <small>
-                        Sample mode switches the day’s pace. Use AI mode for
-                        custom instructions.
-                      </small>
-                    )}
                   </div>
                   <div className="day-pagination">
                     <button
@@ -1127,32 +1109,6 @@ export default function App() {
             Start with the essentials. Leave a little room for discovery.
           </p>
           <form onSubmit={create}>
-            <div
-              className="mode-switch"
-              role="group"
-              aria-label="Generation mode"
-            >
-              <button
-                type="button"
-                className={mode === "sample" ? "selected" : ""}
-                onClick={() => setMode("sample")}
-              >
-                Explore sample
-              </button>
-              <button
-                type="button"
-                className={mode === "ai" ? "selected" : ""}
-                onClick={() => setMode("ai")}
-              >
-                Generate with AI
-              </button>
-            </div>
-            {mode === "sample" && (
-              <p className="form-help">
-                Kyoto includes a curated example. Other destinations show a
-                generic framework until AI is connected.
-              </p>
-            )}
             <label>
               Where are you headed?
               <input
@@ -1307,11 +1263,7 @@ export default function App() {
             <div className="form-footer">
               <small>1–14 days · Your budget covers the whole group</small>
               <button className="button primary" disabled={busy} type="submit">
-                {busy
-                  ? "Putting it together…"
-                  : mode === "sample"
-                    ? "Open sample itinerary"
-                    : "Craft my itinerary"}
+                {busy ? "Putting it together…" : "Craft my itinerary"}
                 {busy ? (
                   <RefreshCw className="spinning" size={16} />
                 ) : (

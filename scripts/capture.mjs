@@ -11,12 +11,9 @@ console.log('Images',await page.locator('img').evaluateAll(imgs=>imgs.map(i=>({s
 await page.screenshot({path:'artifacts/dashboard-desktop.png',fullPage:true});
 await page.getByRole('button',{name:'Plan a journey',exact:true}).click();
 await page.screenshot({path:'artifacts/trip-builder.png'});
-await page.getByRole('button',{name:'Open sample itinerary'}).click();
-await page.screenshot({path:'artifacts/itinerary-desktop.png',fullPage:true});
+await page.getByRole('button',{name:'Close dialog'}).click();
 await page.setViewportSize({width:390,height:844});
 await page.waitForTimeout(400);
-await page.screenshot({path:'artifacts/itinerary-mobile.png',fullPage:true});
-await page.goto('http://127.0.0.1:5173');
 await page.screenshot({path:'artifacts/dashboard-mobile.png',fullPage:true});
 console.log('Browser errors',errors);
 await browser.close();

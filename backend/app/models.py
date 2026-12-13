@@ -66,7 +66,7 @@ class Itinerary(BaseModel):
 class Trip(Itinerary):
     id: UUID = Field(default_factory=uuid4)
     preferences: Preferences
-    source: Literal['ai', 'sample'] = 'ai'
+    source: Literal['ai'] = 'ai'
     updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
 

@@ -6,7 +6,7 @@ Roamcraft combines “roam” (discovery) with “craft” (a considered plan). 
 
 ## Research translated into decisions
 
-- [Meridian / Novilance](https://www.novilance.com/portfolio/meridian-travel): destination photography, editorial hierarchy, and a visible itinerary. Roamcraft uses a single Kyoto feature story to introduce a fully usable sample rather than a decorative hero with no destination workflow.
+- [Meridian / Novilance](https://www.novilance.com/portfolio/meridian-travel): destination photography, editorial hierarchy, and a visible itinerary. Roamcraft uses a single Kyoto feature story to introduce the Kyoto trip builder rather than a decorative hero with no destination workflow.
 - [Veya Stays](https://www.framer.com/marketplace/templates/veya-stays/): calm, premium travel presentation and a clear path into planning. Roamcraft keeps its primary action beside the page heading and carries the same visual language into the actual builder and editor.
 - Domain needs: budgets belong beside the itinerary; a day needs a neighborhood and transport context; solo/couple/group differences belong in the input, not in separate marketing pages.
 
@@ -27,7 +27,7 @@ No gradient text, fabricated customer counts, neon effects or promotional metric
 ## Interaction decisions
 
 - A native modal trip builder keeps the dashboard context and traps keyboard focus.
-- Explicit Sample / AI modes prevent a disconnected demo from pretending to be live generation.
+- The builder requests real AI generation after sign-in. Failures never return canned itineraries.
 - Day tabs reduce the amount of itinerary content shown at once.
 - Maps links point to searches for the actual activity location instead of showing a decorative map.
 - Activity editing recalculates group costs immediately; persistence is explicit through Save journey.

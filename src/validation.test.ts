@@ -1,11 +1,11 @@
 import { describe, it, expect } from "vitest";
 import { isTrip } from "./validation";
-import { sampleTrip } from "./data";
+import { fixtureTrip } from "../e2e/fixture";
 describe("shared itinerary validation", () => {
-  it("accepts a complete sample", () =>
-    expect(isTrip(sampleTrip())).toBe(true));
+  it("accepts a complete AI itinerary", () =>
+    expect(isTrip(fixtureTrip())).toBe(true));
   it("rejects malformed shared content before rendering", () => {
-    const t = sampleTrip();
+    const t = fixtureTrip();
     expect(isTrip({ ...t, days: [{ title: { unexpected: "object" } }] })).toBe(
       false,
     );

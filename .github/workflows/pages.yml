@@ -1,4 +1,4 @@
-name: Publish portfolio demo
+name: Publish Roamcraft
 on:
   push:
     branches: [main]

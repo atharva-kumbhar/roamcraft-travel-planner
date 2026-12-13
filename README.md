@@ -9,7 +9,6 @@ A personalized travel itinerary planner with a React + TypeScript frontend, Fast
 ## What you can do
 
 - Build a 1–14 day trip from destination, dates, total group budget, currency, interests, travel style, group size and pace.
-- Explore a curated Kyoto sample immediately, without credentials. Other sample destinations use a clearly labeled generic framework.
 - Generate structured AI itineraries with neighborhood-based scheduling, dining, accommodation and transport suggestions.
 - Edit activities and costs, remove stops, regenerate a specific day with instructions, and rebuild with different preferences.
 - Keep browser-local trips, export JSON and share portable snapshot links.
@@ -18,7 +17,7 @@ A personalized travel itinerary planner with a React + TypeScript frontend, Fast
 - Review group cost estimates with shared-room calculations and an over-budget notice.
 - Use responsive desktop and mobile layouts with keyboard-accessible native dialogs.
 
-## Run the design first
+## Run locally
 
 Requirements: Node.js 22.20+ and Python 3.10+ (3.12 recommended).
 
@@ -27,7 +26,7 @@ npm ci
 npm run dev
 ```
 
-Open http://localhost:5173. No credentials or backend are needed for the sample experience. Select **Plan a journey → Explore sample**. Browser saves stay on that browser and origin; clearing site data removes them.
+Open http://localhost:5173. Sign in to generate a real itinerary. Groq, the backend, and Supabase must be configured first. There is no sample generator or fallback itinerary. Browser saves stay on that browser and origin; clearing site data removes them.
 
 ## Connect the backend
 
@@ -53,7 +52,7 @@ uvicorn app.main:app --reload
 
 API docs: http://localhost:8000/docs. Health: http://localhost:8000/api/health.
 
-For a private local test without Supabase, set `REQUIRE_AUTH=false` in `backend/.env`. Leave it `true` on any public server. Default generation is authenticated and rate limited. Provider failures are shown as errors; AI mode never falls back to fabricated sample results.
+For a private local test without Supabase, set `REQUIRE_AUTH=false` in `backend/.env`. Leave it `true` on any public server. Default generation is authenticated and rate limited. Provider failures are shown as errors; generation never falls back to fabricated results.
 
 ## Supabase setup
 
@@ -93,9 +92,9 @@ Import this repository. Vite is detected automatically (`npm run build`, output 
 
 Use **New → Blueprint**, select this repository, and use `render.yaml`. Set `GROQ_API_KEY`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, and `ALLOWED_ORIGINS` to your exact frontend origin, without a trailing slash. Keep `REQUIRE_AUTH=true`. Check `/api/health` after deploy. Free hosting tiers may sleep and need a cold start.
 
-### Portfolio demo: GitHub Pages
+### Frontend: GitHub Pages
 
-The included `pages.yml` workflow builds and publishes the frontend. Set the repository’s **Settings → Pages → Source** to **GitHub Actions**. By default the published design works in sample mode. To enable its cloud features, set repository Actions variables `VITE_API_URL`, `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`, then rerun the deployment. These are public client configuration; never place an AI key in a `VITE_` variable.
+The included `pages.yml` workflow builds and publishes the frontend. Set the repository’s **Settings → Pages → Source** to **GitHub Actions**. Set repository Actions variables `VITE_API_URL`, `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`, then rerun the deployment. These are public client configuration; never place an AI key in a `VITE_` variable.
 
 ## Checks
 
@@ -108,7 +107,7 @@ cd backend
 python -m pytest -q
 ```
 
-Tests cover budget math, sample boundaries, date validation, authentication requirements, missing provider configuration, rate limiting, generated response contracts, payload limits, and a browser journey from building through editing and persistence. CI runs frontend and backend checks. Live provider calls, Supabase policies, cross-account sharing and deployed backend behavior require configured accounts and should be smoke-tested after credentials are supplied; mocked API tests do not establish live integration success.
+Tests cover budget math, shared-data validation, date validation, authentication requirements, missing provider configuration, rate limiting, generated response contracts, payload limits, and a browser journey from building through editing and persistence. CI runs frontend and backend checks. Live provider calls, Supabase policies, cross-account sharing and deployed backend behavior require configured accounts and should be smoke-tested after credentials are supplied; mocked API tests do not establish live integration success.
 
 The in-memory hourly limit is per backend process; use a shared limiter such as Redis if scaling to multiple processes or instances. Group editing uses refresh-and-save with conflict detection, not live cursors or automatic merging. Photo search is an optional API endpoint; the current interface uses fixed Unsplash image URLs.
 
