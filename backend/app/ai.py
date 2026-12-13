@@ -23,7 +23,7 @@ async def structured(prompt: str, schema: type[BaseModel]):
     provider = os.getenv('AI_PROVIDER', 'groq')
     key = os.getenv('GROQ_API_KEY' if provider == 'groq' else 'GEMINI_API_KEY')
     if not key:
-        raise HTTPException(503, 'AI generation is not connected yet. Use sample mode or configure the backend API key.')
+        raise HTTPException(503, 'AI generation is not connected yet. Configure the backend API key.')
     try:
         async with httpx.AsyncClient(timeout=75) as client:
             if provider == 'groq':
