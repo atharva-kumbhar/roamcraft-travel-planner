@@ -20,7 +20,7 @@ Do not include HTML. Do not claim you browsed the web or checked current availab
 
 
 async def structured(prompt: str, schema: type[BaseModel]):
-    provider = os.getenv('AI_PROVIDER', 'gemini')
+    provider = os.getenv('AI_PROVIDER', 'groq')
     key = os.getenv('GROQ_API_KEY' if provider == 'groq' else 'GEMINI_API_KEY')
     if not key:
         raise HTTPException(503, 'AI generation is not connected yet. Use sample mode or configure the backend API key.')
@@ -29,7 +29,7 @@ async def structured(prompt: str, schema: type[BaseModel]):
             if provider == 'groq':
                 response = await client.post('https://api.groq.com/openai/v1/chat/completions',
                     headers={'Authorization': f'Bearer {key}'}, json={
-                        'model': os.getenv('GROQ_MODEL', 'llama-3.3-70b-versatile'),
+                        'model': os.getenv('GROQ_MODEL', 'openai/gpt-oss-120b'),
                         'messages': [{'role': 'system', 'content': SYSTEM + '\nJSON schema: ' + json.dumps(schema.model_json_schema())}, {'role': 'user', 'content': prompt}],
                         'response_format': {'type': 'json_object'}, 'temperature': 0.65,
                     })

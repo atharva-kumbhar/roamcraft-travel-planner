@@ -65,7 +65,7 @@ def rate_limit(user: str):
 
 @app.get('/api/health')
 def health():
-    provider = os.getenv('AI_PROVIDER', 'gemini')
+    provider = os.getenv('AI_PROVIDER', 'groq')
     return {'status': 'ok', 'ai_configured': bool(os.getenv('GROQ_API_KEY' if provider == 'groq' else 'GEMINI_API_KEY')), 'auth_required': os.getenv('REQUIRE_AUTH', 'true').lower() != 'false'}
 
 

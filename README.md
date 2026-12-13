@@ -43,8 +43,8 @@ Copy `backend/.env.example` to `backend/.env`, then configure either:
 
 | Provider | Settings |
 | --- | --- |
-| Google Gemini (default) | `AI_PROVIDER=gemini`, `GEMINI_API_KEY`, optionally `GEMINI_MODEL` |
-| Groq (matches the supplied architecture) | `AI_PROVIDER=groq`, `GROQ_API_KEY`, optionally `GROQ_MODEL` |
+| Google Gemini (optional) | `AI_PROVIDER=gemini`, `GEMINI_API_KEY`, optionally `GEMINI_MODEL` |
+| Groq (default; matches the supplied architecture) | `AI_PROVIDER=groq`, `GROQ_API_KEY`, optionally `GROQ_MODEL` |
 
 ```sh
 cd backend
@@ -91,7 +91,7 @@ Import this repository. Vite is detected automatically (`npm run build`, output 
 
 ### Backend: Render
 
-Use **New → Blueprint**, select this repository, and use `render.yaml`. Set `GEMINI_API_KEY` (or switch to Groq and provide its key), `SUPABASE_URL`, `SUPABASE_ANON_KEY`, and `ALLOWED_ORIGINS` to your exact frontend origin, without a trailing slash. Keep `REQUIRE_AUTH=true`. Check `/api/health` after deploy. Free hosting tiers may sleep and need a cold start.
+Use **New → Blueprint**, select this repository, and use `render.yaml`. Set `GROQ_API_KEY`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, and `ALLOWED_ORIGINS` to your exact frontend origin, without a trailing slash. Keep `REQUIRE_AUTH=true`. Check `/api/health` after deploy. Free hosting tiers may sleep and need a cold start.
 
 ### Portfolio demo: GitHub Pages
 
