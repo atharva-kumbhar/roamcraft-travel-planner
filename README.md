@@ -2,6 +2,8 @@
 
 **A little planning. A lot of possibility.**
 
+[Watch the product walkthrough](https://atharva-kumbhar.github.io/roamcraft-travel-planner/demo/)
+
 A personalized travel itinerary planner with a React + TypeScript frontend, FastAPI backend, Supabase authentication and shared trip storage, and Gemini / Groq generation. Designed as a quiet travel journal: warm paper, forest green, expressive serif headings, and destination photography.
 
 ![Roamcraft dashboard](docs/dashboard.png)

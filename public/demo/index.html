@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#234a3d" />
+    <meta name="description" content="Watch a short walkthrough of Roamcraft: a thoughtful travel planner with personalized, day-by-day itineraries." />
+    <meta property="og:title" content="Roamcraft — Product walkthrough" />
+    <meta property="og:description" content="See the dashboard, trip builder, and personalized travel itineraries in a 95-second walkthrough." />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="https://atharva-kumbhar.github.io/roamcraft-travel-planner/demo/poster.jpg" />
+    <title>Watch Roamcraft — Product walkthrough</title>
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <style>
+      :root { color-scheme: light; font-family: system-ui, sans-serif; color: #293b32; background: #f8f8f4; }
+      * { box-sizing: border-box; }
+      body { margin: 0; }
+      a { color: inherit; }
+      header, main, footer { width: min(1200px, calc(100% - 48px)); margin-inline: auto; }
+      header { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 28px 0; border-bottom: 1px solid #dce2d5; }
+      .brand { display: flex; align-items: center; gap: 10px; font-size: 24px; font-weight: 650; letter-spacing: -1px; text-decoration: none; }
+      .brand img { width: 34px; height: 34px; }
+      header > a:last-child { font-size: 13px; text-decoration: none; padding: 12px 16px; border: 1px solid #cdd7c7; border-radius: 5px; }
+      main { padding: 48px 0 32px; }
+      .intro { display: flex; align-items: end; justify-content: space-between; gap: 24px; margin-bottom: 28px; }
+      .eyebrow { font-size: 12px; color: #607052; margin: 0 0 12px; }
+      h1 { font-family: Georgia, serif; font-size: clamp(32px, 4vw, 48px); font-weight: 400; letter-spacing: -1.5px; margin: 0 0 16px; }
+      .description { font-size: 14px; line-height: 1.7; color: #596958; max-width: 68ch; margin: 0; }
+      .duration { font-size: 12px; white-space: nowrap; color: #607052; padding-bottom: 4px; }
+      .player { border: 1px solid #d4ddcb; border-radius: 10px; overflow: hidden; background: #17362b; }
+      video { display: block; width: 100%; aspect-ratio: 1918 / 878; background: #17362b; }
+      .below-player { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding-top: 20px; }
+      .below-player p { margin: 0; font-size: 12px; color: #607052; }
+      .download { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 12px 18px; background: #234a3d; color: white; font-size: 12px; border-radius: 5px; text-decoration: none; white-space: nowrap; }
+      footer { display: flex; justify-content: space-between; gap: 20px; padding: 24px 0; border-top: 1px solid #dce2d5; font-size: 12px; color: #607052; }
+      footer a { text-underline-offset: 4px; }
+      a:hover { opacity: .85; }
+      a:focus-visible, video:focus-visible { outline: 3px solid #a8783d; outline-offset: 5px; }
+      @media (max-width: 600px) { header, main, footer { width: calc(100% - 32px); } header { padding: 20px 0; } main { padding: 32px 0; } .intro, .below-player { align-items: start; flex-direction: column; gap: 16px; } header > a:last-child { font-size: 11px; padding: 10px; } .brand { font-size: 22px; } footer { flex-wrap: wrap; } }
+    </style>
+  </head>
+  <body>
+    <header>
+      <a class="brand" href="../"><img src="../favicon.svg" alt="" />roamcraft.</a>
+      <a href="https://github.com/atharva-kumbhar/roamcraft-travel-planner">View the project &nearr;</a>
+    </header>
+    <main>
+      <div class="intro">
+        <div>
+          <p class="eyebrow">The product, in motion</p>
+          <h1>A journey through Roamcraft.</h1>
+          <p class="description">A short walkthrough of the dashboard, trip builder, and personalized day-by-day itineraries. See how a few preferences become a plan you can make your own.</p>
+        </div>
+        <span class="duration">1 min 35 sec &middot; Recorded walkthrough</span>
+      </div>
+      <div class="player">
+        <video controls playsinline preload="metadata" poster="./poster.jpg" aria-label="Roamcraft product walkthrough screen recording">
+          <source src="./roamcraft-demo.mp4" type="video/mp4" />
+          Your browser cannot play this video. <a href="./roamcraft-demo.mp4">Download the recording</a> to watch it.
+        </video>
+      </div>
+      <div class="below-player">
+        <p>Use the player controls to pause, change playback speed, or watch fullscreen.</p>
+        <a class="download" href="./roamcraft-demo.mp4" download="roamcraft-walkthrough.mp4">Download the walkthrough &darr;</a>
+      </div>
+    </main>
+    <footer>
+      <span>Thoughtfully planned. Freely explored.</span>
+      <a href="https://github.com/atharva-kumbhar/roamcraft-travel-planner">Source code on GitHub</a>
+    </footer>
+  </body>
+</html>
