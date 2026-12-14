@@ -9,8 +9,10 @@ The detailed SkillWallet workflow specifies **React frontend on Render** and **F
 - Anonymous generation: rejected with HTTP 401 as intended.
 - Production Groq and Supabase settings are configured on Vercel; key values are not included in this repository.
 - The Vercel GitHub project uses `backend` as its root. Native FastAPI builds are used; the obsolete frontend Vercel build configuration has been removed.
-- Render frontend: waiting for account authorization in the Render CLI before service creation.
-- Database tables: SQL setup and real save/share verification remain separate from hosting deployment.
+- Render frontend: https://roamcraft-web.onrender.com — static-site deployment is live.
+- Frontend build-time environment includes the production Vercel API URL and Supabase public settings. API CORS preflight permits the exact Render origin.
+- Browser checks cover the public dashboard, three-step builder, sign-in screen and mobile layout. Real sign-in and private cloud writes require separate account/database testing.
+- Database tables: `trips` and `trip_members` still return HTTP 404 / PGRST205. Apply `supabase/schema.sql` before expecting cloud saving or shared editing to work.
 
 ## 1. Supabase database
 

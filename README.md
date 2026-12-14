@@ -2,6 +2,8 @@
 
 **A little planning. A lot of possibility.**
 
+**[Open the live Roamcraft app](https://roamcraft-web.onrender.com)** — React frontend on Render, FastAPI backend on Vercel.
+
 [Watch the product walkthrough](https://atharva-kumbhar.github.io/roamcraft-travel-planner/demo/)
 
 [Deployed backend API docs](https://roamcraft-api.vercel.app/docs) · [Backend health](https://roamcraft-api.vercel.app/api/health)
