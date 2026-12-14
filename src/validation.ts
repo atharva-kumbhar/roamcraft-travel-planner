@@ -20,6 +20,25 @@ export function isTrip(value: unknown): value is Trip {
     return false;
   const p = value.preferences;
   if (
+    object(p) &&
+    ((p.vibe !== undefined &&
+      ![
+        "Balanced",
+        "Relaxed",
+        "Adventure",
+        "Luxury",
+        "Budget",
+        "Romantic",
+      ].includes(String(p.vibe))) ||
+      (p.dietary_needs !== undefined && !text(p.dietary_needs, 500)) ||
+      (p.mobility_needs !== undefined && !text(p.mobility_needs, 500)) ||
+      (p.must_sees !== undefined &&
+        (!Array.isArray(p.must_sees) ||
+          p.must_sees.length > 6 ||
+          !p.must_sees.every((t) => text(t, 200)))))
+  )
+    return false;
+  if (
     !object(p) ||
     !text(p.destination, 150) ||
     !text(p.start_date, 10) ||

@@ -9,6 +9,18 @@ export type Preferences = {
   pace: string;
   interests: string[];
   notes: string;
+  vibe?:
+    "Balanced" | "Relaxed" | "Adventure" | "Luxury" | "Budget" | "Romantic";
+  dietary_needs?: string;
+  mobility_needs?: string;
+  must_sees?: string[];
+};
+export type Recommendation = {
+  title: string;
+  category: string;
+  description: string;
+  location: string;
+  estimated_cost: number;
 };
 export type Activity = {
   time: string;

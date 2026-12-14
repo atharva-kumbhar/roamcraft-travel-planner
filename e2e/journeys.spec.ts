@@ -49,12 +49,29 @@ test("signed-in trip generation, editing, regeneration, saving and snapshot shar
         json: [],
       }),
   );
+  let submittedPreferences: Record<string, unknown> = {};
   let generated = 0,
     regenerated = 0;
   await page.route("**/api/generate", async (route) => {
     generated++;
+    submittedPreferences = route.request().postDataJSON();
     await route.fulfill({ json: fixtureTrip() });
   });
+  await page.route("**/api/recommendations", (route) =>
+    route.fulfill({
+      json: {
+        ideas: [
+          {
+            title: "Temple walk",
+            category: "Culture",
+            description: "An accessible morning stroll.",
+            location: "Higashiyama",
+            estimated_cost: 5,
+          },
+        ],
+      },
+    }),
+  );
   await page.route("**/api/regenerate-day", async (route) => {
     regenerated++;
     await route.fulfill({
@@ -68,11 +85,24 @@ test("signed-in trip generation, editing, regeneration, saving and snapshot shar
   await expect(
     page.getByRole("button", { name: "Explore sample" }),
   ).toHaveCount(0);
+  await page.getByRole("button", { name: "Continue", exact: true }).click();
+  await page.getByLabel(/The feeling/).selectOption("Luxury");
+  await page.getByLabel("Dietary needs", { exact: true }).fill("Vegetarian");
+  await page
+    .getByLabel("Mobility & accessibility needs")
+    .fill("Step-free access");
+  await page.getByRole("button", { name: "Continue", exact: true }).click();
+  await page.getByRole("button", { name: "Find personalized ideas" }).click();
+  await page.getByRole("button", { name: /Temple walk/ }).click();
   await page.getByRole("button", { name: "Craft my itinerary" }).click();
   await expect(
     page.getByRole("heading", { name: "Kyoto test journey" }),
   ).toBeVisible();
   expect(generated).toBe(1);
+  expect(submittedPreferences.vibe).toBe("Luxury");
+  expect(submittedPreferences.dietary_needs).toBe("Vegetarian");
+  expect(submittedPreferences.mobility_needs).toBe("Step-free access");
+  expect(submittedPreferences.must_sees).toEqual(["Temple walk"]);
   await page.getByRole("button", { name: "Edit Morning temple visit" }).click();
   await page.getByLabel("Activity", { exact: true }).fill("My morning visit");
   await page.getByRole("button", { name: "Keep changes" }).click();
@@ -111,6 +141,8 @@ test("generation requires sign-in and never produces a sample", async ({
   await page
     .getByRole("button", { name: "Plan a journey", exact: true })
     .click();
+  await page.getByRole("button", { name: "Continue", exact: true }).click();
+  await page.getByRole("button", { name: "Continue", exact: true }).click();
   await page.getByRole("button", { name: "Craft my itinerary" }).click();
   await expect(
     page.getByRole("heading", { name: "Keep your journeys close." }),
@@ -133,4 +165,15 @@ test("mobile dashboard has no horizontal overflow", async ({ page }) => {
   await expect(
     page.getByRole("heading", { name: "Follow your curiosity." }),
   ).toBeVisible();
+  await page.goto("/");
+  await page
+    .getByRole("button", { name: "Plan a journey", exact: true })
+    .click();
+  await page.getByRole("button", { name: "Continue", exact: true }).click();
+  await expect(page.getByLabel("Dietary needs", { exact: true })).toBeVisible();
+  expect(
+    await page
+      .getByRole("dialog")
+      .evaluate((d) => d.scrollWidth <= d.clientWidth + 1),
+  ).toBe(true);
 });

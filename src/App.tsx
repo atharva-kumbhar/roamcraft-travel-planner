@@ -37,6 +37,7 @@ import {
   refreshCloud,
   inviteTraveler,
 } from "./services";
+import TripBuilder from "./TripBuilder";
 import { isTrip } from "./validation";
 import type { Activity, Day, Preferences, Trip } from "./types";
 type View = "dashboard" | "discover" | "saved" | "settings" | "trip";
@@ -1108,170 +1109,14 @@ export default function App() {
           <p className="modal-intro">
             Start with the essentials. Leave a little room for discovery.
           </p>
-          <form onSubmit={create}>
-            <label>
-              Where are you headed?
-              <input
-                required
-                autoFocus
-                placeholder="City, country"
-                value={prefs.destination}
-                onChange={(e) =>
-                  setPrefs({ ...prefs, destination: e.target.value })
-                }
-                maxLength={150}
-              />
-            </label>
-            <div className="form-row">
-              <label>
-                Arrival
-                <input
-                  required
-                  type="date"
-                  value={prefs.start_date}
-                  onChange={(e) =>
-                    setPrefs({ ...prefs, start_date: e.target.value })
-                  }
-                />
-              </label>
-              <label>
-                Departure
-                <input
-                  required
-                  type="date"
-                  min={prefs.start_date}
-                  value={prefs.end_date}
-                  onChange={(e) =>
-                    setPrefs({ ...prefs, end_date: e.target.value })
-                  }
-                />
-              </label>
-            </div>
-            <div className="form-row three">
-              <label>
-                Total group budget
-                <input
-                  required
-                  type="number"
-                  min="1"
-                  max="10000000"
-                  value={prefs.budget}
-                  onChange={(e) =>
-                    setPrefs({ ...prefs, budget: Number(e.target.value) })
-                  }
-                />
-              </label>
-              <label>
-                Currency
-                <select
-                  value={prefs.currency}
-                  onChange={(e) =>
-                    setPrefs({ ...prefs, currency: e.target.value })
-                  }
-                >
-                  {["USD", "INR", "EUR", "GBP", "JPY"].map((c) => (
-                    <option key={c}>{c}</option>
-                  ))}
-                </select>
-              </label>
-              <label>
-                Travelers
-                <input
-                  required
-                  type="number"
-                  min="1"
-                  max="20"
-                  value={prefs.group_size}
-                  onChange={(e) =>
-                    setPrefs({ ...prefs, group_size: Number(e.target.value) })
-                  }
-                />
-              </label>
-            </div>
-            <div className="form-row">
-              <label>
-                Travel style
-                <select
-                  value={prefs.style}
-                  onChange={(e) =>
-                    setPrefs({ ...prefs, style: e.target.value })
-                  }
-                >
-                  {["Solo", "Couple", "Friends", "Family"].map((s) => (
-                    <option key={s}>{s}</option>
-                  ))}
-                </select>
-              </label>
-              <label>
-                Your pace
-                <select
-                  value={prefs.pace}
-                  onChange={(e) => setPrefs({ ...prefs, pace: e.target.value })}
-                >
-                  {["Relaxed", "Balanced", "Packed"].map((s) => (
-                    <option key={s}>{s}</option>
-                  ))}
-                </select>
-              </label>
-            </div>
-            <fieldset>
-              <legend>What brings you joy?</legend>
-              <div className="interest-chips">
-                {[
-                  "Culture",
-                  "Food",
-                  "Nature",
-                  "Adventure",
-                  "Romance",
-                  "Shopping",
-                  "Art",
-                  "Wellness",
-                ].map((i) => (
-                  <button
-                    key={i}
-                    type="button"
-                    aria-pressed={prefs.interests.includes(i)}
-                    className={prefs.interests.includes(i) ? "selected" : ""}
-                    onClick={() =>
-                      setPrefs({
-                        ...prefs,
-                        interests: prefs.interests.includes(i)
-                          ? prefs.interests.filter((x) => x !== i)
-                          : [...prefs.interests, i],
-                      })
-                    }
-                  >
-                    {prefs.interests.includes(i) && <Check size={12} />} {i}
-                  </button>
-                ))}
-              </div>
-            </fieldset>
-            <label>
-              Anything else we should know?
-              <textarea
-                value={prefs.notes}
-                onChange={(e) => setPrefs({ ...prefs, notes: e.target.value })}
-                placeholder="Dietary needs, accessibility, must-sees, or everyone’s shared interests…"
-                maxLength={2000}
-              />
-            </label>
-            {error && (
-              <p className="inline-error" role="alert">
-                {error}
-              </p>
-            )}
-            <div className="form-footer">
-              <small>1–14 days · Your budget covers the whole group</small>
-              <button className="button primary" disabled={busy} type="submit">
-                {busy ? "Putting it together…" : "Craft my itinerary"}
-                {busy ? (
-                  <RefreshCw className="spinning" size={16} />
-                ) : (
-                  <ArrowRight size={16} />
-                )}
-              </button>
-            </div>
-          </form>
+          <TripBuilder
+            preferences={prefs}
+            onChange={setPrefs}
+            onSubmit={create}
+            busy={busy}
+            error={error}
+            signedIn={Boolean(user)}
+          />
         </Modal>
       )}
       {editing && (

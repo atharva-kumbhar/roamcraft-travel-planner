@@ -44,6 +44,10 @@ export const defaultPreferences: Preferences = {
   pace: "Balanced",
   interests: ["Culture", "Food", "Nature"],
   notes: "",
+  vibe: "Balanced",
+  dietary_needs: "",
+  mobility_needs: "",
+  must_sees: [],
 };
 export function imageFor(destination: string) {
   return destinations.find((d) =>
