@@ -10,7 +10,8 @@ A personalized travel itinerary planner with a React + TypeScript frontend, Fast
 
 ## What you can do
 
-- Build a 1–14 day trip from destination, dates, total group budget, currency, interests, travel style, group size and pace.
+- Build a 1–14 day trip through three steps: essentials, personalization, and review. Capture destination, dates, group budget, currency, interests, group size, pace, vibe, dietary needs and accessibility needs.
+- Request categorized AI recommendations before generation and select favorites to prioritize in your itinerary.
 - Generate structured AI itineraries with neighborhood-based scheduling, dining, accommodation and transport suggestions.
 - Edit activities and costs, remove stops, regenerate a specific day with instructions, and rebuild with different preferences.
 - Keep browser-local trips, export JSON and share portable snapshot links.
@@ -52,7 +53,7 @@ cd backend
 uvicorn app.main:app --reload
 ```
 
-API docs: http://localhost:8000/docs. Health: http://localhost:8000/api/health.
+API docs: http://localhost:8000/docs. Health: http://localhost:8000/api/health. `/api/recommendations` returns categorized trip ideas; `/api/generate` builds the itinerary; `/api/regenerate-day` refines one day.
 
 For a private local test without Supabase, set `REQUIRE_AUTH=false` in `backend/.env`. Leave it `true` on any public server. Default generation is authenticated and rate limited. Provider failures are shown as errors; generation never falls back to fabricated results.
 
@@ -72,8 +73,8 @@ Before saving a trip previously loaded from browser storage, sync the cloud libr
 
 ```mermaid
 flowchart LR
-    User[Traveler] --> React[React / Vite · Vercel or GitHub Pages]
-    React --> API[FastAPI · Render]
+    User[Traveler] --> React[React / Vite · Render or GitHub Pages]
+    React --> API[FastAPI · Vercel]
     React --> Supabase[Supabase Auth + Postgres / RLS]
     API --> Auth[Supabase JWT validation]
     API --> Gemini[Gemini or Groq]
@@ -86,13 +87,15 @@ Costs are estimates, not booking quotes. Activity costs are per person; accommod
 
 ## Deploy
 
-### Frontend: Vercel
+The latest detailed SkillWallet workflow specifies **frontend on Render and backend on Vercel**. See [docs/deployment.md](docs/deployment.md) for exact steps.
 
-Import this repository. Vite is detected automatically (`npm run build`, output `dist`). Set `VITE_API_URL` to the Render API URL and the two public Supabase variables. Redeploy after changing build-time variables. `vercel.json` includes SPA routing and basic security headers.
+### Frontend: Render
 
-### Backend: Render
+Create a Static Site using `render.yaml`: build `npm ci && npm run build`, publish `dist`. Set `VITE_API_URL` to your Vercel backend and provide the two public Supabase values. Redeploy after changing build-time settings.
 
-Use **New → Blueprint**, select this repository, and use `render.yaml`. Set `GROQ_API_KEY`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, and `ALLOWED_ORIGINS` to your exact frontend origin, without a trailing slash. Keep `REQUIRE_AUTH=true`. Check `/api/health` after deploy. Free hosting tiers may sleep and need a cold start.
+### Backend: Vercel
+
+Import this repository with **Root Directory set to `backend`**. FastAPI is discovered through `app/main.py` and `backend/pyproject.toml`. Set `GROQ_API_KEY`, `AI_PROVIDER=groq`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `REQUIRE_AUTH=true`, and `ALLOWED_ORIGINS` to the exact Render frontend origin. Keep provider secrets on this backend. The root `vercel.json` is retained only for the optional alternative Vite frontend deployment; the required backend uses `backend/vercel.json`.
 
 ### Frontend: GitHub Pages
 
@@ -109,7 +112,7 @@ cd backend
 python -m pytest -q
 ```
 
-Tests cover budget math, shared-data validation, date validation, authentication requirements, missing provider configuration, rate limiting, generated response contracts, payload limits, and a browser journey from building through editing and persistence. CI runs frontend and backend checks. Live provider calls, Supabase policies, cross-account sharing and deployed backend behavior require configured accounts and should be smoke-tested after credentials are supplied; mocked API tests do not establish live integration success.
+Tests cover budget math, shared-data validation, date validation, authentication requirements, missing provider configuration, rate limiting, generated response contracts, payload limits, and a browser journey from building through editing and persistence. CI runs frontend and backend checks. A real Groq generation request has been verified. Supabase policies, cross-account sharing and deployed backend behavior still require configured cloud access and end-to-end checks; mocked API tests do not establish live integration success.
 
 The in-memory hourly limit is per backend process; use a shared limiter such as Redis if scaling to multiple processes or instances. Group editing uses refresh-and-save with conflict detection, not live cursors or automatic merging. Photo search is an optional API endpoint; the current interface uses fixed Unsplash image URLs.
 
@@ -118,3 +121,7 @@ The in-memory hourly limit is per backend process; use a shared limiter such as 
 The visual direction draws on the editorial photography and destination storytelling discussed in [Novilance’s Meridian case study](https://www.novilance.com/portfolio/meridian-travel) and the restrained planning presentation of [Veya Stays](https://www.framer.com/marketplace/templates/veya-stays/). These are references, not copied layouts or purchased templates. Design decisions are documented in [docs/design.md](docs/design.md).
 
 Photography is served from Unsplash: [Kyoto](https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e), [Porto](https://images.unsplash.com/photo-1555881400-74d7acaacd8b), [Bali](https://images.unsplash.com/photo-1537996194471-e657df975ab4), [Jaipur](https://images.unsplash.com/photo-1599661046827-dacff0c0f09a). Fonts: Libre Caslon Display and DM Sans via Google Fonts. Icons: Lucide. Application code: MIT license; third-party assets retain their own terms.
+
+## Detailed SkillWallet checklist
+
+[docs/skillwallet-checklist.md](docs/skillwallet-checklist.md) separates required project behavior, optional provider/editor instructions and copied symptom-checker template errors.

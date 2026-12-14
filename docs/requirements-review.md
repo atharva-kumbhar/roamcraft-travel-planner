@@ -1,5 +1,7 @@
 # Requirements review
 
+**Historical review:** the expanded 14 December workflow is tracked in [skillwallet-checklist.md](skillwallet-checklist.md). It supersedes this review's old hosting arrangement and records the added multi-step builder, explicit personalization fields, recommendation step, and provider abstraction.
+
 Reviewed against the project instructions and three scenarios supplied in this conversation on 13 December 2026 (Asia/Calcutta).
 
 ## Overall result

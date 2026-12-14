@@ -1,23 +1,26 @@
 services:
   - type: web
-    name: roamcraft-api
-    runtime: python
-    rootDir: backend
-    buildCommand: pip install -r requirements.txt
-    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
-    healthCheckPath: /api/health
+    name: roamcraft-web
+    runtime: static
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    headers:
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /*
+        name: Referrer-Policy
+        value: strict-origin-when-cross-origin
     envVars:
-      - key: PYTHON_VERSION
-        value: 3.12.9
-      - key: REQUIRE_AUTH
-        value: "true"
-      - key: AI_PROVIDER
-        value: groq
-      - key: GROQ_API_KEY
+      - key: NODE_VERSION
+        value: 22.20.0
+      - key: VITE_API_URL
         sync: false
-      - key: SUPABASE_URL
+      - key: VITE_SUPABASE_URL
         sync: false
-      - key: SUPABASE_ANON_KEY
-        sync: false
-      - key: ALLOWED_ORIGINS
+      - key: VITE_SUPABASE_ANON_KEY
         sync: false
