@@ -4,13 +4,14 @@ from collections import defaultdict, deque
 from pathlib import Path
 import httpx
 from dotenv import load_dotenv
-from fastapi import Depends, FastAPI, Header, HTTPException, Query, Request
+from fastapi import APIRouter, Depends, FastAPI, Header, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 from . import ai
-from .models import Day, Preferences, Regeneration, Trip
+from .models import Day, Preferences, Regeneration, Trip, Recommendations
 
 load_dotenv(Path(__file__).resolve().parents[1] / '.env')
 app = FastAPI(title='Roamcraft API', version='1.0.0')
+router = APIRouter(prefix='/api')
 app.add_middleware(CORSMiddleware, allow_origins=[s.strip() for s in os.getenv('ALLOWED_ORIGINS', 'http://localhost:5173,http://127.0.0.1:5173').split(',')], allow_methods=['GET', 'POST'], allow_headers=['Content-Type', 'Authorization'])
 requests_by_user: dict[str, deque] = defaultdict(deque)
 
@@ -63,26 +64,26 @@ def rate_limit(user: str):
     queue.append(now)
 
 
-@app.get('/api/health')
+@router.get('/health')
 def health():
     provider = os.getenv('AI_PROVIDER', 'groq')
     return {'status': 'ok', 'ai_configured': bool(os.getenv('GROQ_API_KEY' if provider == 'groq' else 'GEMINI_API_KEY')), 'auth_required': os.getenv('REQUIRE_AUTH', 'true').lower() != 'false'}
 
 
-@app.post('/api/generate', response_model=Trip)
+@router.post('/generate', response_model=Trip)
 async def generate(preferences: Preferences, user: str = Depends(authenticated)):
     rate_limit(user)
     plan = await ai.generate(preferences)
     return Trip(**plan.model_dump(), preferences=preferences)
 
 
-@app.post('/api/regenerate-day', response_model=Day)
+@router.post('/regenerate-day', response_model=Day)
 async def regenerate(data: Regeneration, user: str = Depends(authenticated)):
     rate_limit(user)
     return await ai.regenerate(data)
 
 
-@app.get('/api/photos')
+@router.get('/photos')
 async def photos(query: str = Query(min_length=2, max_length=150), user: str = Depends(authenticated)):
     rate_limit(user)
     key = os.getenv('UNSPLASH_ACCESS_KEY')
@@ -120,17 +121,17 @@ async def trip_storage(request: Request, method: str, params: dict | None = None
         raise HTTPException(503, 'Cloud storage is temporarily unavailable.')
 
 
-@app.get('/api/trips')
+@router.get('/trips')
 async def list_trips(request: Request, user: str = Depends(authenticated)):
     return await trip_storage(request, 'GET', params={'select':'id,title,data,version,updated_at', 'order':'updated_at.desc'})
 
 
-@app.post('/api/trips', status_code=201)
+@router.post('/trips', status_code=201)
 async def create_trip(trip: Trip, request: Request, user: str = Depends(authenticated)):
     return await trip_storage(request, 'POST', payload={'id':str(trip.id), 'owner_id':user, 'title':trip.title, 'data':trip.model_dump(mode='json')})
 
 
-@app.put('/api/trips/{trip_id}')
+@router.put('/trips/{trip_id}')
 async def update_trip(trip_id: str, trip: Trip, request: Request, version: int = Query(ge=0), user: str = Depends(authenticated)):
     from uuid import UUID
     try:
@@ -145,7 +146,7 @@ async def update_trip(trip_id: str, trip: Trip, request: Request, version: int =
     return result
 
 
-@app.delete('/api/trips/{trip_id}')
+@router.delete('/trips/{trip_id}')
 async def delete_trip(trip_id: str, request: Request, user: str = Depends(authenticated)):
     from uuid import UUID
     try:
@@ -156,3 +157,12 @@ async def delete_trip(trip_id: str, request: Request, user: str = Depends(authen
     if not result:
         raise HTTPException(404, 'Trip not found or only its owner can delete it.')
     return {'deleted':True}
+
+
+@router.post('/recommendations', response_model=Recommendations)
+async def recommendations(preferences: Preferences, user: str = Depends(authenticated)):
+    rate_limit(user)
+    return await ai.recommend(preferences)
+
+
+app.include_router(router)

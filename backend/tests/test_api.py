@@ -81,3 +81,56 @@ def test_generation_rejects_wrong_day_count(monkeypatch):
 
 def test_cloud_storage_requires_a_token_even_in_local_mode():
     assert client.get('/api/trips').status_code==401
+
+
+def test_explicit_personalization_is_validated():
+    for override in [{'vibe':'Unknown'}, {'dietary_needs':'x'*501}, {'mobility_needs':'x'*501}, {'must_sees':['']}, {'must_sees':['Place']*7}]:
+        assert client.post('/api/generate',json={**PREFS,**override}).status_code==422
+
+
+def test_recommendations_preserve_preferences_in_prompt(monkeypatch):
+    from app import ai
+    from app.models import Recommendations, Recommendation
+    prompts=[]
+    async def capture(prompt,schema):
+        prompts.append(prompt)
+        return Recommendations(ideas=[Recommendation(title='Temple walk',category='Culture',description='A step-free route suggestion',location='Kyoto',estimated_cost=5)])
+    monkeypatch.setattr(ai,'structured',capture)
+    response=client.post('/api/recommendations',json={**PREFS,'vibe':'Luxury','dietary_needs':'Vegetarian','mobility_needs':'Step-free access'})
+    assert response.status_code==200
+    assert response.json()['ideas'][0]['title']=='Temple walk'
+    assert all(value in prompts[0] for value in ['Luxury','Vegetarian','Step-free access'])
+
+
+def test_recommendations_require_authentication(monkeypatch):
+    monkeypatch.setenv('REQUIRE_AUTH','true')
+    assert client.post('/api/recommendations',json=PREFS).status_code==401
+
+
+def test_provider_selection_rejects_unknown_configuration(monkeypatch):
+    from app.providers import get_provider,GroqProvider
+    from fastapi import HTTPException
+    monkeypatch.setenv('AI_PROVIDER','groq')
+    assert isinstance(get_provider(),GroqProvider)
+    monkeypatch.setenv('AI_PROVIDER','unknown')
+    with pytest.raises(HTTPException) as exc:
+        get_provider()
+    assert exc.value.status_code==503
+
+
+def test_groq_provider_uses_server_key_and_structured_messages(monkeypatch):
+    import asyncio,httpx,json
+    from app.providers import GroqProvider
+    from app.models import Recommendations
+    monkeypatch.setenv('GROQ_API_KEY','test-private-key')
+    def handler(request):
+        assert request.headers['authorization']=='Bearer test-private-key'
+        payload=json.loads(request.content)
+        assert payload['response_format']=={'type':'json_object'}
+        assert 'JSON schema:' in payload['messages'][0]['content']
+        assert payload['messages'][1]['content']=='Trip preferences'
+        return httpx.Response(200,json={'choices':[{'message':{'content':'{"ideas":[]}'}}]})
+    async def run():
+        async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
+            return await GroqProvider().generate(client,'Travel expert','Trip preferences',Recommendations)
+    assert asyncio.run(run())=='{"ideas":[]}'

@@ -15,6 +15,10 @@ class Preferences(BaseModel):
     pace: Literal['Relaxed', 'Balanced', 'Packed'] = 'Balanced'
     interests: list[str] = Field(default_factory=list, max_length=12)
     notes: str = Field(default='', max_length=2000)
+    vibe: Literal['Balanced', 'Relaxed', 'Adventure', 'Luxury', 'Budget', 'Romantic'] = 'Balanced'
+    dietary_needs: str = Field(default='', max_length=500)
+    mobility_needs: str = Field(default='', max_length=500)
+    must_sees: list[str] = Field(default_factory=list, max_length=6)
 
     @model_validator(mode='after')
     def valid_dates(self):
@@ -22,7 +26,21 @@ class Preferences(BaseModel):
             raise ValueError('Trips must be between 1 and 14 days.')
         if any(len(i) > 60 for i in self.interests):
             raise ValueError('Interest labels must be at most 60 characters.')
+        if any(not item.strip() or len(item) > 200 for item in self.must_sees):
+            raise ValueError('Selected ideas must be nonempty and at most 200 characters.')
         return self
+
+
+class Recommendation(BaseModel):
+    title: str = Field(min_length=1, max_length=200)
+    category: str = Field(min_length=1, max_length=60)
+    description: str = Field(min_length=1, max_length=1000)
+    location: str = Field(min_length=1, max_length=300)
+    estimated_cost: float = Field(ge=0, le=10_000_000)
+
+
+class Recommendations(BaseModel):
+    ideas: list[Recommendation] = Field(min_length=1, max_length=6)
 
 
 class Activity(BaseModel):
