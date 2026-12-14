@@ -14,3 +14,5 @@ test-results/
 .npm-cache/
 artifacts/
 *.tsbuildinfo
+.vercel/
+.deployment-tools/

@@ -2,6 +2,16 @@
 
 The detailed SkillWallet workflow specifies **React frontend on Render** and **FastAPI backend on Vercel**. These instructions supersede the earlier architecture picture, which used the reverse hosting arrangement. The existing GitHub Pages app and recording remain available as portfolio links.
 
+## Verified deployment status — 14 December 2026
+
+- Backend: https://roamcraft-api.vercel.app
+- API health: `/api/health` responds HTTP 200 with AI configured and authentication required.
+- Anonymous generation: rejected with HTTP 401 as intended.
+- Production Groq and Supabase settings are configured on Vercel; key values are not included in this repository.
+- The Vercel GitHub project uses `backend` as its root. Native FastAPI builds are used; the obsolete frontend Vercel build configuration has been removed.
+- Render frontend: waiting for account authorization in the Render CLI before service creation.
+- Database tables: SQL setup and real save/share verification remain separate from hosting deployment.
+
 ## 1. Supabase database
 
 Run `supabase/schema.sql` in the project's SQL Editor, or apply it with a connected Supabase management tool. It creates `trips`, `trip_members`, policies and sharing functions. The supplied activity's `submissions` and `symptom_rules` tables and `ai-symptom-checker` name are copied from a different project and are not used by Roamcraft. The statement "6 tables" followed by three unrelated names is not a valid travel schema.
@@ -10,8 +20,8 @@ Use the project's URL and publishable key. No service-role key is required for n
 
 ## 2. FastAPI backend on Vercel
 
-1. Import the GitHub repository as a **new Vercel project**, with **Root Directory set to `backend`**. Do not deploy from the repository root; its root configuration is for the optional Vite frontend.
-2. Use the FastAPI framework detection. `backend/pyproject.toml` explicitly identifies `app.main:app`, and `backend/vercel.json` sets the function duration. Do not run a persistent Uvicorn process as the production start command on Vercel.
+1. Import the GitHub repository as a **new Vercel project**, with **Root Directory set to `backend`**. Set the project Root Directory to `backend`. CLI deployments can upload from the repository root once that project setting is saved.
+2. Use the FastAPI framework detection. `backend/pyproject.toml` explicitly identifies `app.main:app`, and `backend/vercel.json` selects native FastAPI deployment and disables the inherited frontend build command. Do not run a persistent Uvicorn process as the production start command on Vercel.
 3. Set these project environment variables:
 
 ```env

@@ -4,6 +4,8 @@
 
 [Watch the product walkthrough](https://atharva-kumbhar.github.io/roamcraft-travel-planner/demo/)
 
+[Deployed backend API docs](https://roamcraft-api.vercel.app/docs) · [Backend health](https://roamcraft-api.vercel.app/api/health)
+
 A personalized travel itinerary planner with a React + TypeScript frontend, FastAPI backend, Supabase authentication and shared trip storage, and Gemini / Groq generation. Designed as a quiet travel journal: warm paper, forest green, expressive serif headings, and destination photography.
 
 ![Roamcraft dashboard](docs/dashboard.png)
@@ -95,7 +97,7 @@ Create a Static Site using `render.yaml`: build `npm ci && npm run build`, publi
 
 ### Backend: Vercel
 
-Import this repository with **Root Directory set to `backend`**. FastAPI is discovered through `app/main.py` and `backend/pyproject.toml`. Set `GROQ_API_KEY`, `AI_PROVIDER=groq`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `REQUIRE_AUTH=true`, and `ALLOWED_ORIGINS` to the exact Render frontend origin. Keep provider secrets on this backend. The root `vercel.json` is retained only for the optional alternative Vite frontend deployment; the required backend uses `backend/vercel.json`.
+Import this repository with **Root Directory set to `backend`**. FastAPI is discovered through `app/main.py` and `backend/pyproject.toml`. Set `GROQ_API_KEY`, `AI_PROVIDER=groq`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `REQUIRE_AUTH=true`, and `ALLOWED_ORIGINS` to the exact Render frontend origin. Keep provider secrets on this backend. The backend uses `backend/vercel.json`; the old frontend Vercel configuration has been removed to prevent the Python deployment from inheriting a Node build command.
 
 ### Frontend: GitHub Pages
 
