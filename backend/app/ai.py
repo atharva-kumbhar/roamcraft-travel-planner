@@ -22,9 +22,22 @@ Do not include HTML. Do not claim you browsed the web or checked current availab
 
 async def structured(prompt: str, schema: type[BaseModel]):
     try:
-        async with httpx.AsyncClient(timeout=75) as client:
-            raw = await get_provider().generate(client, SYSTEM, prompt, schema)
-            return schema.model_validate_json(raw)
+        async with httpx.AsyncClient(timeout=38) as client:
+            provider = get_provider()
+            retry_prompt = prompt
+            for attempt in range(2):
+                try:
+                    raw = await provider.generate(client, SYSTEM, retry_prompt, schema)
+                    return schema.model_validate_json(raw)
+                except ValidationError as exc:
+                    if attempt:
+                        raise
+                    issues = [{'path':'.'.join(map(str,e['loc'])),'message':e['msg']} for e in exc.errors(include_input=False,include_context=False)][:8]
+                    retry_prompt = prompt + '\nThe previous response failed validation. Return a complete replacement, preserving these preferences and every required field. Correct these issues: ' + json.dumps(issues)
+                except (KeyError, IndexError, ValueError):
+                    if attempt:
+                        raise
+                    retry_prompt = prompt + '\nReturn a complete JSON object with ALL required fields. Keep descriptions concise so the entire response fits. Do not include markdown.'
     except httpx.TimeoutException:
         raise HTTPException(504, 'Planning took too long. Please try again.')
     except httpx.HTTPStatusError as exc:

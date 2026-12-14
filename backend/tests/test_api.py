@@ -126,7 +126,11 @@ def test_groq_provider_uses_server_key_and_structured_messages(monkeypatch):
     def handler(request):
         assert request.headers['authorization']=='Bearer test-private-key'
         payload=json.loads(request.content)
-        assert payload['response_format']=={'type':'json_object'}
+        output_schema=payload['response_format']['json_schema']
+        assert payload['response_format']['type']=='json_schema'
+        assert output_schema['strict'] is True
+        assert output_schema['schema']['additionalProperties'] is False
+        assert output_schema['schema']['$defs']['Recommendation']['additionalProperties'] is False
         assert 'JSON schema:' in payload['messages'][0]['content']
         assert payload['messages'][1]['content']=='Trip preferences'
         return httpx.Response(200,json={'choices':[{'message':{'content':'{"ideas":[]}'}}]})
@@ -134,3 +138,45 @@ def test_groq_provider_uses_server_key_and_structured_messages(monkeypatch):
         async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
             return await GroqProvider().generate(client,'Travel expert','Trip preferences',Recommendations)
     assert asyncio.run(run())=='{"ideas":[]}'
+
+
+def test_strict_schema_requires_nested_itinerary_fields():
+    from app.providers import strict_schema
+    schema=strict_schema(Itinerary)
+    assert 'tips' in schema['required']
+    for node in [schema,*schema['$defs'].values()]:
+        if node.get('type')=='object':
+            assert node['additionalProperties'] is False
+            assert set(node['required'])==set(node['properties'])
+
+
+def test_malformed_ai_response_is_retried_once(monkeypatch):
+    import asyncio,json
+    from app import ai
+    from app.models import Recommendations
+    calls=[]
+    class Provider:
+        async def generate(self,client,system,prompt,schema):
+            calls.append(prompt)
+            if len(calls)==1:return '{}'
+            return json.dumps({'ideas':[{'title':'Temple walk','category':'Culture','description':'A quiet morning','location':'Kyoto','estimated_cost':5}]})
+    monkeypatch.setattr(ai,'get_provider',lambda:Provider())
+    result=asyncio.run(ai.structured('Vegetarian trip',Recommendations))
+    assert len(result.ideas)==1 and len(calls)==2
+    assert 'Vegetarian trip' in calls[1] and 'failed validation' in calls[1]
+
+
+def test_ai_retry_is_bounded_and_never_returns_fake_data(monkeypatch):
+    import asyncio
+    from app import ai
+    from app.models import Recommendations
+    from fastapi import HTTPException
+    calls=[]
+    class Provider:
+        async def generate(self,*args):
+            calls.append(True)
+            return '{}'
+    monkeypatch.setattr(ai,'get_provider',lambda:Provider())
+    with pytest.raises(HTTPException) as exc:
+        asyncio.run(ai.structured('Trip',Recommendations))
+    assert exc.value.status_code==502 and len(calls)==2
